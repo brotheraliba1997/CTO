@@ -1,5 +1,5 @@
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface Event {
   id: string;
@@ -14,14 +14,33 @@ interface CardProps {
   events: Event[];
 }
 
+// useEffect(() => {
+//     const container = scrollRef.current;
+//     if (!container) return;
+
+//     const handleScroll = () => {
+//       if (container.scrollTop === 0) {
+//         container.scrollTop = 0;
+//       }
+//     };
+
+//     container.addEventListener("scroll", handleScroll);
+//     return () => container.removeEventListener("scroll", handleScroll);
+//   }, [events]);
 function Card({ events }: CardProps) {
   const [value, setValue] = useState(20);
   const [loading, setLoading] = useState(false);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const handleScroll = (e: any) => {
+    const container = scrollRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
       const bottom =
-        e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+        container.scrollHeight - container.scrollTop <=
+        container.clientHeight + 1;
 
       if (bottom && !loading) {
         setLoading(true);
@@ -32,10 +51,8 @@ function Card({ events }: CardProps) {
       }
     };
 
-    const container = document.getElementById("scrollableDiv");
-    container?.addEventListener("scroll", handleScroll);
-
-    return () => container?.removeEventListener("scroll", handleScroll);
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
   }, [loading]);
 
   if (events.length === 0) {
@@ -53,8 +70,8 @@ function Card({ events }: CardProps) {
   return (
     <>
       <div
-        id="scrollableDiv"
-        className="grid grid-cols-3 gap-6 px-10 py-10 h-[800px] overflow-y-auto w-[calc(100%-300px)] ml-[300px]"
+        ref={scrollRef}
+        className="grid grid-cols-3 gap-6 px-10 py-10 h-screen overflow-y-auto w-[calc(100%-300px)] ml-[300px]"
       >
         {events?.slice(0, value)?.map((event: Event) => (
           <Link href={event.id} key={event.id}>

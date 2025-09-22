@@ -3,7 +3,7 @@
 export default function Sidebar({
   searchEventDate,
   setSearchEventDate,
-  Handler,
+
   Setseachkeyword,
 }: any) {
   return (
@@ -79,12 +79,7 @@ export default function Sidebar({
       </div>
 
       
-      <button
-        onClick={Handler}
-        className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition transform hover:-translate-y-0.5"
-      >
-        Apply Filters
-      </button>
+      
     </aside>
   );
 }

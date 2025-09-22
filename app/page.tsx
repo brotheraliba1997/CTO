@@ -46,40 +46,28 @@ function Page() {
     dateTo: "",
   });
 
-  const [seachkeyword, Setseachkeyword] = useState<string>();
+  
+
+  const [seachkeyword, Setseachkeyword] = useState<string>("");
+  const [debouncedSearchKeyword, setDebouncedSearchkeyword] =
+    useState<string>("");
 
   useEffect(() => {
     const searchDebounsing = setTimeout(() => {
-      let result = events;
-
-      if (searchEventDate.eventType && searchEventDate.eventType !== "ALL") {
-        result = result.filter((eve) => eve.type === searchEventDate.eventType);
-      }
-
-      if (seachkeyword) {
-        result = result.filter((eve) => {
-          const matchName = eve.name
-            ?.toLowerCase()
-            .includes(seachkeyword.toLowerCase());
-
-          const matchDate = moment(eve.date, "MM/DD/YYYY, HH:mm:ss")
-            .format("YYYY-MM-DD")
-            .includes(seachkeyword as string);
-
-          return matchName || matchDate;
-        });
-      }
-
-      setEventsFilter(result);
+      setDebouncedSearchkeyword(seachkeyword);
     }, 500);
 
     return () => clearTimeout(searchDebounsing);
-  }, [seachkeyword, searchEventDate, events]);
+  }, [seachkeyword]);
+
+  useEffect(() => {
+    ApplyFilterHandler();
+  }, [events, debouncedSearchKeyword, searchEventDate]);
 
   const ApplyFilterHandler = () => {
     let result = events;
 
-    if (searchEventDate.eventType && searchEventDate.eventType !== "ALL") {
+    if (searchEventDate.eventType !== "ALL") {
       result = result.filter((eve) => eve.type === searchEventDate.eventType);
     }
 
@@ -106,6 +94,20 @@ function Page() {
       });
     }
 
+    if (debouncedSearchKeyword) {
+      result = result.filter((eve) => {
+        const matchName = eve.name
+          ?.toLowerCase()
+          .includes(debouncedSearchKeyword.toLowerCase());
+
+        const matchDate = moment(eve.date, "MM/DD/YYYY, HH:mm:ss")
+          .format("YYYY-MM-DD")
+          .includes(debouncedSearchKeyword as string);
+
+        return matchName || matchDate;
+      });
+    }
+
     setEventsFilter(result);
   };
 
@@ -116,7 +118,6 @@ function Page() {
       <Sidebar
         searchEventDate={searchEventDate}
         setSearchEventDate={setSearchEventDate}
-        Handler={ApplyFilterHandler}
         Setseachkeyword={Setseachkeyword}
       />
 
